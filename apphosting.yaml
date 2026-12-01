@@ -1,0 +1,23 @@
+# HuntMode: Firebase App Hosting staging (repository root).
+# Existing Firebase project and data remain unchanged.
+# Set the existing web configuration and provider keys in the backend console.
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  cpu: 1
+  memoryMiB: 1024
+  concurrency: 20
+
+env:
+  - variable: HUNTMODE_EDITION
+    value: hosted
+  - variable: NEXT_PUBLIC_HUNTMODE_EDITION
+    value: hosted
+  - variable: ADMIN_EMAIL
+    value: marcsherwood@gmail.com
+  - variable: NEXT_PUBLIC_ADMIN_EMAIL
+    value: marcsherwood@gmail.com
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: dvp-insight-platform
+  - variable: HUNTMODE_PLATFORM_AI_FOR_USERS
+    value: "false"
