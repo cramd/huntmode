@@ -4,8 +4,22 @@ export type ApplicationStatus =
   | "phone_screen"
   | "interview"
   | "offer"
+  | "accepted"
   | "rejected"
   | "withdrawn";
+
+export type MilestoneStage =
+  | "applied"
+  | "phone_screen"
+  | "interview"
+  | "offer"
+  | "accepted";
+
+export interface ApplicationMilestone {
+  stage: MilestoneStage;
+  at: string;
+  note?: string;
+}
 
 export interface InterviewSection {
   id: string;
@@ -113,6 +127,7 @@ export interface Application {
   orgType?: OrgType;
   interviewPrep?: InterviewPrepData;
   fitScore?: FitScore;
+  milestones?: ApplicationMilestone[];
 }
 
 export type OrgType = "startup" | "scaleup" | "enterprise" | "agency" | "consulting" | "nonprofit" | "government" | "other";
@@ -268,6 +283,10 @@ export interface UserProfile {
   targetIndustry?: string;
   targetRoles?: string[];
   createdAt: string;
+  celebrationsEnabled?: boolean;
+  confettiEnabled?: boolean;
+  searchPaused?: boolean;
+  firstApplicationMarkedAt?: string;
 }
 
 export type AccessRequestStatus = "pending" | "approved" | "denied";
@@ -316,6 +335,11 @@ export const STATUS_CONFIG: Record<
     label: "Offer",
     color: "text-emerald-700 dark:text-emerald-400",
     bgColor: "bg-emerald-100 dark:bg-emerald-900/30",
+  },
+  accepted: {
+    label: "Accepted",
+    color: "text-teal-700 dark:text-teal-400",
+    bgColor: "bg-teal-100 dark:bg-teal-900/30",
   },
   rejected: {
     label: "Rejected",

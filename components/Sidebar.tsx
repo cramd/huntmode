@@ -12,6 +12,7 @@ import {
   Briefcase,
   Target,
   FileText,
+  Sparkles,
   Settings,
   LogOut,
   Zap,
@@ -34,6 +35,7 @@ const navItems: {
 }[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/applications", label: "Applications", icon: Briefcase },
+  { href: "/moments", label: "Moments", icon: Sparkles },
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/resume", label: "My Resume", icon: FileText },
   { href: "/changelog", label: "What's New", icon: Megaphone },

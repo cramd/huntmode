@@ -48,32 +48,40 @@ export type TipMilestoneCopy = {
 export const TIP_MILESTONE_COPY: Record<TipMilestoneStatus, TipMilestoneCopy> = {
   phone_screen: {
     status: "phone_screen",
-    eyebrow: "Momentum unlocked",
-    title: "Phone screen — you're getting warmer",
-    body: "A real human wants to talk. HuntMode helped get you organized, tailored, and ready for this moment.",
+    eyebrow: "Phone screen",
+    title: "You're getting warmer.",
+    body: "",
     tipAsk:
-      "If that made the difference, a quick tip helps cover hosting and keep building HuntMode.",
+      "If HuntMode helped you get here, a small tip helps keep hosting and development going.",
     confettiColors: ["#8b5cf6", "#a78bfa", "#c4b5fd", "#6366f1", "#fbbf24"],
   },
   interview: {
     status: "interview",
-    eyebrow: "You're in the room",
-    title: "Interview locked in",
-    body: "This is the stretch that matters. Prep from your application HUD, then go make it count.",
+    eyebrow: "Interview",
+    title: "They want to know more about you.",
+    body: "",
     tipAsk:
-      "Feeling good about the tools that got you here? A tip keeps HuntMode free for the next hunter.",
+      "If these tools made a difference, a thank-you tip supports HuntMode for the next hunter.",
     confettiColors: ["#f59e0b", "#fbbf24", "#fcd34d", "#6366f1", "#34d399"],
   },
   offer: {
     status: "offer",
-    eyebrow: "You did it",
-    title: "Offer on the table",
-    body: "This is what the grind was for. HuntMode was with you from draft to done — celebrate it.",
+    eyebrow: "Offer",
+    title: "You have an offer.",
+    body: "",
     tipAsk:
-      "If HuntMode played a part in landing this, a thank-you tip goes a long way for hosting and development.",
+      "Grateful for the support along the way? A tip helps keep HuntMode available.",
     confettiColors: ["#10b981", "#34d399", "#6ee7b7", "#fbbf24", "#f472b6"],
   },
 };
+
+export const ACCEPTED_CONFETTI_COLORS = [
+  "#10b981",
+  "#34d399",
+  "#6ee7b7",
+  "#fbbf24",
+  "#f472b6",
+];
 
 const STORAGE_PREFIX = "huntmode:tip";
 

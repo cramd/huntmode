@@ -55,10 +55,12 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import {
   getApplication,
+  getApplications,
   updateApplication,
   deleteApplication,
   getMasterResume,
   getUserProfile,
+  saveUserProfile,
 } from "@/lib/db";
 import type { UserProfile, ResumeCategory, OrgType, FitScore, SimilarRole, FitInsightCardType } from "@/lib/types";
 import type { Application, MasterResume, ApplicationStatus, InterviewPrepData } from "@/lib/types";
@@ -87,11 +89,18 @@ import {
   pushUndoSnapshot,
 } from "@/lib/undo-stack";
 import { TipCelebrationDialog } from "@/components/TipCelebrationDialog";
+import type { TipMilestoneStatus } from "@/lib/tipping";
 import {
-  isTipMilestoneStatus,
-  shouldCelebrateMilestone,
-  type TipMilestoneStatus,
-} from "@/lib/tipping";
+  appendMilestone,
+  celebrationsEnabled,
+  computeJourneyStats,
+  confettiEnabled,
+  hasMilestone,
+  isCelebrationStage,
+  QUIET_ACK_COPY,
+  statusToMilestoneStage,
+  type JourneyStats,
+} from "@/lib/milestones";
 
 export function getCategoryIcon(iconName: string) {
   switch (iconName) {
@@ -117,7 +126,17 @@ export default function ApplicationDetailPage() {
   const [editForm, setEditForm] = useState<Partial<Application>>({});
   const [saving, setSaving] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
-  const [tipMilestone, setTipMilestone] = useState<TipMilestoneStatus | null>(null);
+  const [quietAck, setQuietAck] = useState<string | null>(null);
+  const [celebrationOpen, setCelebrationOpen] = useState(false);
+  const [celebrationStatus, setCelebrationStatus] = useState<
+    TipMilestoneStatus | "accepted" | null
+  >(null);
+  const [celebrationVariant, setCelebrationVariant] = useState<
+    "milestone" | "accepted"
+  >("milestone");
+  const [celebrationReplay, setCelebrationReplay] = useState(false);
+  const [journeyStats, setJourneyStats] = useState<JourneyStats | undefined>();
+  const [acceptingOffer, setAcceptingOffer] = useState(false);
   const [copied, setCopied] = useState<"cv" | "cl" | null>(null);
   const [masterResume, setMasterResume] = useState<MasterResume | null>(null);
   const [generating, setGenerating] = useState<"cv" | "cl" | null>(null);
@@ -267,21 +286,71 @@ export default function ApplicationDetailPage() {
   const handleStatusChange = async (status: ApplicationStatus) => {
     if (!user || !id || !app) return;
     const previousStatus = app.status;
+    if (status === previousStatus) return;
+
+    setQuietAck(null);
     const update: Partial<Application> = { status };
     if (status === "applied" && !app.appliedAt) {
       update.appliedAt = new Date().toISOString();
     }
-    await updateApplication(user.uid, id, update);
-    setApp((a) => a ? { ...a, ...update } : null);
-    toast.success(`Status updated to ${STATUS_CONFIG[status].label}`);
 
-    // Congratulatory tip ask when the hunt heats up (new milestone only)
-    if (
-      status !== previousStatus &&
-      isTipMilestoneStatus(status) &&
-      shouldCelebrateMilestone(status)
-    ) {
-      setTipMilestone(status);
+    const stage = statusToMilestoneStage(status);
+    let milestones = app.milestones ?? [];
+    const isNewStage = stage !== null && !hasMilestone(milestones, stage);
+    if (isNewStage && stage) {
+      milestones = appendMilestone(milestones, stage);
+      update.milestones = milestones;
+    }
+
+    await updateApplication(user.uid, id, update);
+    setApp((a) => (a ? { ...a, ...update, milestones } : null));
+
+    const quiet = QUIET_ACK_COPY[status];
+    if (quiet) {
+      setQuietAck(quiet);
+    } else {
+      toast.success(`Status updated to ${STATUS_CONFIG[status].label}`);
+    }
+
+    if (isNewStage && isCelebrationStage(status) && celebrationsEnabled(userProfile)) {
+      setCelebrationReplay(false);
+      setCelebrationVariant("milestone");
+      setCelebrationStatus(status);
+      setJourneyStats(undefined);
+      setCelebrationOpen(true);
+    }
+  };
+
+  const handleAcceptOffer = async () => {
+    if (!user || !id || !app || app.status !== "offer") return;
+    setAcceptingOffer(true);
+    try {
+      const allApps = await getApplications(user.uid);
+      let milestones = app.milestones ?? [];
+      if (!hasMilestone(milestones, "accepted")) {
+        milestones = appendMilestone(milestones, "accepted");
+      }
+      await updateApplication(user.uid, id, {
+        status: "accepted",
+        milestones,
+      });
+      await saveUserProfile(user.uid, { searchPaused: true });
+      setUserProfile((p) => (p ? { ...p, searchPaused: true } : p));
+      const nextApps = allApps.map((a) =>
+        a.id === id ? { ...a, status: "accepted" as const, milestones } : a
+      );
+      setApp((a) =>
+        a ? { ...a, status: "accepted", milestones } : null
+      );
+      setJourneyStats(computeJourneyStats(nextApps));
+      setCelebrationReplay(false);
+      setCelebrationVariant("accepted");
+      setCelebrationStatus("accepted");
+      setCelebrationOpen(true);
+    } catch {
+      toast.error("Could not record acceptance. Please try again.");
+    } finally {
+      setAcceptingOffer(false);
     }
   };
 
@@ -943,7 +1012,9 @@ export default function ApplicationDetailPage() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Update application stage">
-            {(Object.keys(STATUS_CONFIG) as ApplicationStatus[]).map((s) => {
+            {(Object.keys(STATUS_CONFIG) as ApplicationStatus[])
+              .filter((s) => s !== "accepted")
+              .map((s) => {
               const c = STATUS_CONFIG[s];
               const isActive = app.status === s;
               return (
@@ -966,6 +1037,27 @@ export default function ApplicationDetailPage() {
               );
             })}
           </div>
+          {quietAck && (
+            <p className="text-sm leading-relaxed text-slate-400 border-t border-white/5 pt-3">
+              {quietAck}
+            </p>
+          )}
+          {app.status === "offer" && (
+            <div className="border-t border-white/5 pt-3">
+              <Button
+                type="button"
+                onClick={handleAcceptOffer}
+                disabled={acceptingOffer}
+                className="w-full rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 font-bold text-white"
+              >
+                {acceptingOffer ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "I accepted this offer"
+                )}
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -1758,14 +1850,22 @@ export default function ApplicationDetailPage() {
         </TabsContent>
       </Tabs>
 
-      {/* Delete Dialog */}
       <TipCelebrationDialog
-        open={tipMilestone !== null}
-        status={tipMilestone}
+        open={celebrationOpen}
+        status={celebrationStatus}
+        variant={celebrationVariant}
         company={app.company}
         role={app.role}
+        replay={celebrationReplay}
+        showConfetti={confettiEnabled(userProfile)}
+        journeyStats={journeyStats}
         onOpenChange={(open) => {
-          if (!open) setTipMilestone(null);
+          setCelebrationOpen(open);
+          if (!open) {
+            setCelebrationStatus(null);
+            setJourneyStats(undefined);
+            setCelebrationReplay(false);
+          }
         }}
       />
 

@@ -31,7 +31,14 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/context/AuthContext";
-import { createApplication, getMasterResumes, logActivity, getUserProfile } from "@/lib/db";
+import {
+  createApplication,
+  getMasterResumes,
+  logActivity,
+  getUserProfile,
+  saveUserProfile,
+} from "@/lib/db";
+import { FIRST_APPLICATION_ACK } from "@/lib/milestones";
 import { AnalyticsEvents, captureEvent } from "@/lib/analytics";
 import { StickyActionBar } from "@/components/StickyActionBar";
 import { type MasterResume, type UserProfile, getCategoryConfig } from "@/lib/types";
@@ -255,13 +262,17 @@ export default function NewApplicationPage() {
     setSaving(true);
     try {
       const now = new Date().toISOString();
+      const isApplied = Boolean(form.generatedCV);
       const id = await createApplication(user.uid, {
         company: form.company,
         role: form.role,
         jobUrl: form.jobUrl,
         jobDescription: form.jobDescription,
-        status: form.generatedCV ? "applied" : "draft",
-        appliedAt: form.generatedCV ? now : null,
+        status: isApplied ? "applied" : "draft",
+        appliedAt: isApplied ? now : null,
+        milestones: isApplied
+          ? [{ stage: "applied" as const, at: now }]
+          : undefined,
         notes: form.notes,
         generatedCV: form.generatedCV || cvCompletion,
         generatedCoverLetter: form.generatedCoverLetter || clCompletion,
@@ -280,7 +291,19 @@ export default function NewApplicationPage() {
         company: form.company,
       });
 
-      toast.success("Application saved!");
+      if (isApplied) {
+        const prof = await getUserProfile(user.uid);
+        if (!prof?.firstApplicationMarkedAt) {
+          await saveUserProfile(user.uid, {
+            firstApplicationMarkedAt: now,
+          });
+          toast.success(FIRST_APPLICATION_ACK);
+        } else {
+          toast.success("Application saved!");
+        }
+      } else {
+        toast.success("Application saved!");
+      }
       router.push(`/applications/${id}`);
     } catch (err) {
       console.error(err);

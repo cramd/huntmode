@@ -30,7 +30,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { getApplications, getActivityLogs, getUserProfile, getGoals, getMasterResumes } from "@/lib/db";
 import type { Application, ActivityLog, UserProfile, Goal, MasterResume } from "@/lib/types";
-import { STATUS_CONFIG, MOTIVATIONAL_MESSAGES, CATEGORY_CONFIG, ORG_TYPE_CONFIG, resolveResumeCategory, getCategoryConfig, type ResumeCategory, type OrgType } from "@/lib/types";
+import { STATUS_CONFIG, CATEGORY_CONFIG, ORG_TYPE_CONFIG, resolveResumeCategory, getCategoryConfig, type ResumeCategory, type OrgType } from "@/lib/types";
+import { ProgressEncouragement } from "@/components/ProgressEncouragement";
 import { formatApplicationDate, getApplicationStatusConfig } from "@/lib/application-display";
 import { format, startOfWeek, endOfWeek, isWithinInterval, parseISO } from "date-fns";
 import { Compass, Megaphone, Sliders, FileText } from "lucide-react";
@@ -71,9 +72,6 @@ export default function DashboardPage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [resumes, setResumes] = useState<MasterResume[]>([]);
   const [loading, setLoading] = useState(true);
-  const [motivationalMsg] = useState(
-    () => MOTIVATIONAL_MESSAGES[Math.floor(Math.random() * MOTIVATIONAL_MESSAGES.length)]
-  );
   const [onboardingDismissed, setOnboardingDismissed] = useState(false);
 
   useEffect(() => {
@@ -97,7 +95,8 @@ export default function DashboardPage() {
   const stats = useMemo(() => {
     const total = applications.length;
     const active = applications.filter(
-      (a) => !["rejected", "withdrawn", "draft"].includes(a.status)
+      (a) =>
+        !["rejected", "withdrawn", "draft", "accepted"].includes(a.status)
     ).length;
     const offers = applications.filter((a) => a.status === "offer").length;
     const responseRate =
@@ -249,7 +248,7 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-black text-white tracking-tight">
             Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-500">{user?.displayName?.split(" ")[0] || "Hunter"}</span> 👋
           </h1>
-          <p className="text-xs text-slate-400 italic mt-1 font-medium">&ldquo;{motivationalMsg}&rdquo;</p>
+          <ProgressEncouragement applications={applications} />
         </div>
         <Link href="/applications/new" className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold px-4 py-2.5 text-xs shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 transition-all hover:-translate-y-[1px]">
           <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -319,7 +318,11 @@ export default function DashboardPage() {
             </div>
             <Progress value={weeklyProgress} className="h-1.5 bg-slate-950 border border-white/5" />
             <p className="text-[10px] text-slate-400 mt-1.5 font-medium">
-              {weeklyApps >= weeklyGoal ? "🎉 Goal achieved!" : `${weeklyGoal - weeklyApps} to target`}
+              {profile?.searchPaused
+                ? "Search paused — enjoy your new role."
+                : weeklyApps >= weeklyGoal
+                  ? "Weekly goal met."
+                  : `${weeklyGoal - weeklyApps} to target`}
             </p>
           </CardContent>
         </Card>

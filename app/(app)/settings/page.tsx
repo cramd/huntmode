@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Save, Key, User, Target, Loader2, Heart } from "lucide-react";
+import { Save, Key, User, Target, Loader2, Heart, Sparkles } from "lucide-react";
 import { ApiKeyInstructions, apiKeyPlaceholder, PROVIDER_MODEL_COPY } from "@/components/ApiKeyInstructions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -127,6 +127,76 @@ export default function SettingsPage() {
       <AnalyticsPromptCard />
 
       <RecentAiUsage />
+
+      <Card className="bg-slate-900/40 border-white/5 shadow-xl rounded-2xl overflow-hidden">
+        <CardHeader className="pb-2 pt-4 px-5">
+          <CardTitle className="flex items-center gap-2 text-sm font-bold text-white tracking-wide uppercase">
+            <Sparkles className="w-4 h-4 text-amber-400" />
+            Celebrations
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4 px-5 pb-5 text-sm text-slate-400">
+          <p className="text-xs leading-relaxed">
+            Milestone acknowledgements stay private to your account. You can turn
+            them off or keep dialogs without confetti.
+          </p>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={profile.celebrationsEnabled !== false}
+              onChange={(e) =>
+                setProfile((p) => ({
+                  ...p,
+                  celebrationsEnabled: e.target.checked,
+                }))
+              }
+            />
+            <span>
+              <span className="font-semibold text-white block">
+                Show milestone celebrations
+              </span>
+              Still record moments when off — they appear on the Moments page.
+            </span>
+          </label>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={profile.confettiEnabled !== false}
+              onChange={(e) =>
+                setProfile((p) => ({
+                  ...p,
+                  confettiEnabled: e.target.checked,
+                }))
+              }
+            />
+            <span>
+              <span className="font-semibold text-white block">Confetti</span>
+              When off, dialogs still appear without animation flourishes.
+            </span>
+          </label>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={profile.searchPaused === true}
+              onChange={(e) =>
+                setProfile((p) => ({
+                  ...p,
+                  searchPaused: e.target.checked,
+                }))
+              }
+            />
+            <span>
+              <span className="font-semibold text-white block">
+                Pause job search reminders
+              </span>
+              Softens weekly goal messaging on the dashboard.
+            </span>
+          </label>
+        </CardContent>
+      </Card>
 
       {/* Profile */}
       <Card className="bg-slate-900/40 border-white/5 shadow-xl rounded-2xl overflow-hidden">
