@@ -19,11 +19,26 @@ import { GithubIcon } from "@/components/landing/GithubIcon";
 import { HuntModeBrand } from "@/components/HuntModeBrand";
 import { ExtensionPromoSection } from "@/components/landing/ExtensionPromoSection";
 import { DOCKER_HUB_URL, GITHUB_REPO_URL } from "@/components/landing/copy";
+import { defaultOgImageUrl, SITE_URL } from "@/lib/site";
+
+const ABOUT_OG_DESCRIPTION =
+  "Free BYOK job-hunt assistant — what HuntMode does, why it exists, and how to run it yourself.";
 
 export const metadata: Metadata = {
-  title: "About HuntMode | Why this exists",
-  description:
-    "HuntMode is a free BYOK interview prep HUD and AI job application assistant. Learn what it does, why it exists, and how to run it locally.",
+  title: "About",
+  description: ABOUT_OG_DESCRIPTION,
+  openGraph: {
+    title: "About HuntMode",
+    description: ABOUT_OG_DESCRIPTION,
+    url: `${SITE_URL}/about`,
+    images: [{ url: defaultOgImageUrl(), alt: "HuntMode" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About HuntMode",
+    description: ABOUT_OG_DESCRIPTION,
+    images: [defaultOgImageUrl()],
+  },
 };
 
 const PROBLEMS = [

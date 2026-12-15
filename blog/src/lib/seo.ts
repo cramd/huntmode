@@ -1,5 +1,6 @@
 const SITE_ORIGIN = "https://www.huntmode.ca";
-export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/huntmode-lockup.png`;
+/** Next.js file-based OG image (1200×630). */
+export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/opengraph-image`;
 
 export function resolveAbsoluteUrl(pathOrUrl: string, site = SITE_ORIGIN): string {
   if (pathOrUrl.startsWith("http://") || pathOrUrl.startsWith("https://")) {

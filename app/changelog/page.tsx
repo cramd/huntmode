@@ -10,16 +10,25 @@ import {
   type ChangelogKind,
 } from "@/lib/changelog";
 import { cn } from "@/lib/utils";
+import { defaultOgImageUrl, SITE_URL } from "@/lib/site";
+
+const CHANGELOG_OG_DESCRIPTION =
+  "Recent HuntMode releases — Practice Coach, Find Similar Roles, and onboarding improvements.";
 
 export const metadata: Metadata = {
-  title: "What's New | HuntMode",
-  description:
-    "Product changelog for HuntMode — Practice Coach, Find Similar Roles, onboarding, and daily improvements.",
+  title: "What's New",
+  description: CHANGELOG_OG_DESCRIPTION,
   openGraph: {
     title: "What's New | HuntMode",
-    description:
-      "See what changed in HuntMode — interview Practice Coach, clearer controls, and recent releases.",
-    url: "https://www.huntmode.ca/changelog",
+    description: CHANGELOG_OG_DESCRIPTION,
+    url: `${SITE_URL}/changelog`,
+    images: [{ url: defaultOgImageUrl(), alt: "HuntMode" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "What's New | HuntMode",
+    description: CHANGELOG_OG_DESCRIPTION,
+    images: [defaultOgImageUrl()],
   },
 };
 

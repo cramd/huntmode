@@ -2,16 +2,25 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft, Shield } from "lucide-react";
 import { HuntModeBrand } from "@/components/HuntModeBrand";
+import { defaultOgImageUrl, SITE_URL } from "@/lib/site";
+
+const PRIVACY_OG_DESCRIPTION =
+  "How HuntMode and the Chrome extension handle your data — plain-language privacy policy.";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | HuntMode",
-  description:
-    "How HuntMode and the HuntMode Chrome extension collect, use, and protect your data.",
+  title: "Privacy Policy",
+  description: PRIVACY_OG_DESCRIPTION,
   openGraph: {
     title: "Privacy Policy | HuntMode",
-    description:
-      "Privacy policy for HuntMode — web app, Chrome extension, and API usage.",
-    url: "https://www.huntmode.ca/privacy",
+    description: PRIVACY_OG_DESCRIPTION,
+    url: `${SITE_URL}/privacy`,
+    images: [{ url: defaultOgImageUrl(), alt: "HuntMode" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | HuntMode",
+    description: PRIVACY_OG_DESCRIPTION,
+    images: [defaultOgImageUrl()],
   },
 };
 

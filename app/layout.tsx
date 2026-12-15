@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import {
+  defaultOgImageUrl,
+  SITE_OG_DESCRIPTION,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { Toaster } from "@/components/ui/sonner";
@@ -18,12 +23,30 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HuntMode | AI Job Hunt Assistant",
-  description:
-    "Track applications, score role fit, tailor résumés and cover letters, find similar roles, and prep with a live interview HUD. Free forever · BYOK · your data stays local.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "HuntMode | AI Job Hunt Assistant",
+    template: "%s | HuntMode",
+  },
+  description: SITE_OG_DESCRIPTION,
   icons: {
     icon: "/huntmode-logo.png",
     apple: "/huntmode-logo.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_CA",
+    url: SITE_URL,
+    siteName: "HuntMode",
+    title: "HuntMode",
+    description: SITE_OG_DESCRIPTION,
+    images: [{ url: defaultOgImageUrl(), alt: "HuntMode" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "HuntMode",
+    description: SITE_OG_DESCRIPTION,
+    images: [defaultOgImageUrl()],
   },
 };
 
