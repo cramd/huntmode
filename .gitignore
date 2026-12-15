@@ -41,6 +41,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!docs/chatgpt/.env.example
+
+# signing keys and local credentials
+*.pem
+*.key
+mcp-attestation-*.pem
 
 # vercel
 .vercel

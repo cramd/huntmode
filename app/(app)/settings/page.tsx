@@ -26,6 +26,7 @@ import { RecentAiUsage } from "@/components/RecentAiUsage";
 import { TipThanksButton } from "@/components/TipThanksButton";
 import { AnalyticsPromptCard } from "@/components/AnalyticsPromptCard";
 import { ExtensionPromoSection } from "@/components/landing/ExtensionPromoSection";
+import { McpConnectionsCard } from "@/components/McpConnectionsCard";
 import { isTippingEnabled } from "@/lib/tipping";
 
 export default function SettingsPage() {
@@ -419,6 +420,8 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <McpConnectionsCard />
 
       <Button
         size="lg"

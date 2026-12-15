@@ -12,7 +12,11 @@ rsync -avz --progress \
   --exclude node_modules \
   --exclude blog/node_modules \
   --exclude .git \
-  --exclude .env.local \
+  --exclude '.env' \
+  --exclude '.env.*' \
+  --exclude '*.pem' \
+  --exclude '*.key' \
+  --exclude huntmode-extension.zip \
   --exclude .next/cache \
   --exclude .next/dev \
   "/Users/marc/Resume Tracker/" \
