@@ -2,8 +2,11 @@ import {
   metadataCorsOptionsRequestHandler,
   protectedResourceHandler,
 } from "mcp-handler";
-import { isMcpEnabled, getStytchAuthorizationServerUrl } from "@/lib/mcp/config";
-import { SITE_URL } from "@/lib/site";
+import {
+  isMcpEnabled,
+  getMcpResourceUrl,
+  getStytchAuthorizationServerUrl,
+} from "@/lib/mcp/config";
 
 export const runtime = "nodejs";
 
@@ -15,7 +18,7 @@ const authServers = () => {
 const buildPrmHandler = () =>
   protectedResourceHandler({
     authServerUrls: authServers(),
-    resourceUrl: new URL(SITE_URL).origin,
+    resourceUrl: getMcpResourceUrl(),
   });
 
 export async function GET(req: Request): Promise<Response> {

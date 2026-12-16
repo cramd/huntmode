@@ -1,4 +1,4 @@
-import { getMcpResourceUrl, getStytchProjectDomain } from "@/lib/mcp/config";
+import { getMcpResourceUrl, getStytchOAuthIssuer } from "@/lib/mcp/config";
 import { parseScopeList } from "@/lib/mcp/auth/scopes";
 
 export type IntrospectedClaimsLike = {
@@ -7,17 +7,22 @@ export type IntrospectedClaimsLike = {
   scope: string;
 };
 
+function normalizeResourceId(value: string): string {
+  const withoutFragment = value.split("#")[0];
+  return withoutFragment.replace(/\/$/, "");
+}
+
 export function audienceMatchesResource(audience: string | string[]): boolean {
-  const expected = getMcpResourceUrl();
+  const expected = normalizeResourceId(getMcpResourceUrl());
   const list = Array.isArray(audience) ? audience : [audience];
-  return list.some((a) => a === expected || a === getMcpResourceUrl());
+  return list.some((a) => normalizeResourceId(a) === expected);
 }
 
 export function issuerMatchesConfigured(issuer: string | undefined): boolean {
-  const expectedIssuer = getStytchProjectDomain();
-  if (!expectedIssuer) return true;
+  const expectedIssuer = getStytchOAuthIssuer();
+  if (!expectedIssuer) return false;
   if (!issuer) return false;
-  return issuer.startsWith(expectedIssuer);
+  return issuer.replace(/\/$/, "") === expectedIssuer;
 }
 
 export function validateIntrospectedClaims(

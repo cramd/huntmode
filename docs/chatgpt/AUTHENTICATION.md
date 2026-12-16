@@ -29,8 +29,8 @@ Stytch Trusted Auth Token profile maps `external_user_id` ← `sub` (Firebase UI
 ## Token validation (every MCP request)
 
 - Stytch `idp.introspectTokenLocal`
-- Audience matches `MCP_RESOURCE_URL` (default `https://www.huntmode.ca/api/mcp`)
-- Issuer matches `STYTCH_PROJECT_DOMAIN`
+- Audience matches `MCP_RESOURCE_URL` (default `https://www.huntmode.ca/api/mcp`; token must include that value in `aud`, typically via Stytch `access_token_custom_audience` on the Connected App client — see [STYTCH_CONNECTED_APPS.md](./STYTCH_CONNECTED_APPS.md))
+- Issuer **exactly** matches OAuth discovery `issuer` (`STYTCH_PROJECT_DOMAIN` or `STYTCH_OAUTH_ISSUER`); validation fails closed if unset or missing on the token
 - Scope includes `huntmode.read`
 - Resolve Firebase UID via Stytch user `external_id` or TAT mapping
 - `adminAuth.getUser(firebaseUid)` + HuntMode access approved + allowlist

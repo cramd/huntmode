@@ -12,10 +12,18 @@ afterEach(() => {
 });
 
 describe("allowlist", () => {
-  it("allows uid when listed", () => {
-    process.env.MCP_ALLOWED_UIDS = "abc123";
-    expect(isUidAllowlisted("abc123")).toBe(true);
-    expect(isUidAllowlisted("other")).toBe(false);
+  it("allows uid when listed with exact case", () => {
+    process.env.MCP_ALLOWED_UIDS = "AbCdEfGhiJkLmNoPqRsT1uV2w3";
+    expect(isUidAllowlisted("AbCdEfGhiJkLmNoPqRsT1uV2w3")).toBe(true);
+    expect(isUidAllowlisted("abcdefghijklmnopqrst1uv2w3")).toBe(false);
+    expect(isUidAllowlisted("abcdefghijklmnopqrst1uV2w3")).toBe(false);
+  });
+
+  it("keeps differently cased uids distinct in the allowlist", () => {
+    process.env.MCP_ALLOWED_UIDS = "UidCaseA,uidcasea";
+    expect(isUidAllowlisted("UidCaseA")).toBe(true);
+    expect(isUidAllowlisted("uidcasea")).toBe(true);
+    expect(isUidAllowlisted("UIDCASEA")).toBe(false);
   });
 
   it("allows email when listed", () => {

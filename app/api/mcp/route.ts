@@ -1,5 +1,4 @@
 import { createMcpHandler, withMcpAuth } from "mcp-handler";
-import { SITE_URL } from "@/lib/site";
 import { isMcpEnabled } from "@/lib/mcp/config";
 import { registerHuntModeMcpTools } from "@/lib/mcp/tools/register-tools";
 import { verifyMcpBearerToken } from "@/lib/mcp/verify-request";
@@ -20,7 +19,8 @@ const mcpHandler = createMcpHandler(
 const authedHandler = withMcpAuth(mcpHandler, verifyMcpBearerToken, {
   required: true,
   resourceMetadataPath: "/.well-known/oauth-protected-resource",
-  resourceUrl: new URL(SITE_URL).origin,
+  // Omit resourceUrl so WWW-Authenticate `resource_metadata` uses the request
+  // origin (site root), while PRM `resource` and token `aud` use getMcpResourceUrl().
   requiredScopes: ["huntmode.read"],
 });
 

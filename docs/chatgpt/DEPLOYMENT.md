@@ -16,11 +16,18 @@
 
 ## Stytch dashboard checklist
 
+See [STYTCH_CONNECTED_APPS.md](./STYTCH_CONNECTED_APPS.md) for scope RBAC steps, `access_token_custom_audience`, and CIMD audience limits.
+
 - Consumer project (not B2B)
-- Connected Apps enabled, CIMD on
-- Custom scopes: `huntmode.read`, `huntmode.resumes.read`
+- Connected Apps enabled; CIMD per ChatGPT strategy
+- Custom scopes: `huntmode.read`, `huntmode.resumes.read` (Consumer RBAC)
+- `access_token_custom_audience` = `MCP_RESOURCE_URL` on pre-registered MCP clients
 - Trusted Auth Token profile: JWT `iss`/`aud` match HuntMode attestation
 - JIT provisioning for TAT profile only (shadow Stytch users — not a Firebase migration)
+
+## Server environment (honeoss)
+
+[MCP-only env merge procedure](./HONEOSS_SERVER_ENV.md) — preserve existing Firebase/app secrets; keep `MCP_ENABLED=false` until smoke tests pass.
 
 ## Optional production hardening
 

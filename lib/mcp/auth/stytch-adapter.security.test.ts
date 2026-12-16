@@ -34,6 +34,7 @@ const envBackup = { ...process.env };
 
 beforeEach(() => {
   process.env.MCP_RESOURCE_URL = "https://www.huntmode.ca/api/mcp";
+  process.env.STYTCH_PROJECT_DOMAIN = "https://project.customers.stytch.com";
   process.env.MCP_ALLOWED_UIDS = "synthetic-user-a";
   introspectTokenLocal.mockReset();
   usersGet.mockReset();
